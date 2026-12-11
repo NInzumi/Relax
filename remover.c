@@ -5,33 +5,48 @@
 #include <string.h>
 
 const int TargetBufferCount = 256;
+int LShiftStr(char *buffer, int count, int length_count) {
+  if (buffer == NULL) return 0;
+  for (int i = count; i < length_count ; i++) {
+    if (i - count < 0) continue;
+    buffer[i - count] = buffer[i];
+  }
+  return 1;
 
+}
 int CleanLog(FILE *Source, FILE *Result, char *buffer, int buffer_count){
+  if (Source == NULL || Result == NULL  || buffer == NULL) return 0;
   int Start = -1;
   int End = -1;
   while (fgets(buffer, buffer_count, Source) != NULL) {
     int len = (int){strlen(buffer)};
+    //remove CSI
     for (int i = 0; i < len; i++) {
-      if (Start == -1 && buffer[i] == '[') Start = i;
-      else if (Start != -1) {
-        if (buffer[i] == ' ') End = i;
-        if (buffer[i] == '\n') End = i - 1;
+      if (Start == -1) {
+        if  (buffer[i] == '\x1B') Start = i;
       }
       else {
-        End = -1;
+          if (buffer[i] >= 0x40 && buffer[i] <= 0x7E) End = i; // @ to ~
       }
-      if (Start != -1 && End != -1 && End >= Start) {
+      if (Start != -1 && End != -1) {
         for (int ix = Start; ix <= End; ix++) {
           buffer[ix] = ' ';
         }
+        printf("%d,%d\n",Start,End);
         Start = -1;
         End = -1;
       }
-      printf("%d,%d\n",Start,End);
     }
-    fputs(buffer, Result);
-    printf("%s",buffer);
-  }
+    // remove more than 1 space
+    int Space = 0;
+    if (buffer[0] == ' ') {
+      for (int i = 0; i < len;i++) {
+        if (buffer[i] == ' ') Space += 1;
+        }
+      LShiftStr(buffer, Space, len);
+      }
+    
+    }
   return 1;
 }
 int main(int argc, char **argv) {
