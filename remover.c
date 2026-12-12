@@ -5,7 +5,7 @@
 #include <string.h>
 
 const int TargetBufferCount = 256;
-int LShiftStr(char *buffer, int count, int length_count) {
+int LShift(char *buffer, int count, int length_count) {
   if (buffer == NULL) return 0;
   for (int i = count; i < length_count ; i++) {
     if (i - count < 0) continue;
@@ -26,9 +26,9 @@ int CleanLog(FILE *Source, FILE *Result, char *buffer, int buffer_count){
         if  (buffer[i] == '\x1B') Start = i;
       }
       else {
-          if (buffer[i] >= 0x40 && buffer[i] <= 0x7E) End = i; // @ to ~
+          if (buffer[i+1] >= 0x40 && buffer[i+1] <= 0x7E) End = i+1; // @ to ~
       }
-      if (Start != -1 && End != -1) {
+      if (Start != -1 && End != -1 && Start <= End) {
         for (int ix = Start; ix <= End; ix++) {
           buffer[ix] = ' ';
         }
@@ -37,15 +37,18 @@ int CleanLog(FILE *Source, FILE *Result, char *buffer, int buffer_count){
         End = -1;
       }
     }
+    /*
     // remove more than 1 space
     int Space = 0;
     if (buffer[0] == ' ') {
       for (int i = 0; i < len;i++) {
         if (buffer[i] == ' ') Space += 1;
+        else break;
         }
-      LShiftStr(buffer, Space, len);
-      }
-    
+      LShift(buffer, Space, len);
+    }
+    */
+    fputs(buffer, Result);
     }
   return 1;
 }
